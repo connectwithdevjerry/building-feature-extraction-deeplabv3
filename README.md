@@ -26,11 +26,10 @@ The dashboard was designed to:
 ---
 
 ### 2. Automated Building Extraction Outputs
-- Displays results from **DeepLabV3 semantic segmentation**
-- Supports raster-based building masks derived from:
-  - Sentinel-2 imagery
-  - High-resolution drone imagery (5 cm/pixel)
-- Noise reduction applied using a **guided filter** for improved footprint clarity
+- Building footprints from **DeepLabV3 (ResNet-50) semantic segmentation** of drone imagery (about 2 cm/pixel)
+- Tiled inference at native resolution, then a **guided filter**, small-object removal and connected components
+- Training and evaluation: `backend/buildingExtractor/ml-model/train_deeplabv3.py` (see `ml-model/TRAINING.md`)
+- The web app needs the trained checkpoint `ml-model/data/models/building_deeplabv3.pth`; without it, uploads return a clear error
 
 ---
 
@@ -43,32 +42,26 @@ The dashboard was designed to:
 
 ### 4. OSM-Based Reference and Validation Layer
 - Integration of **OpenStreetMap (OSM)** building footprints
-- Temporal comparison of OSM building counts:
-  - 2019: 2,194 buildings
-  - 2025: 18,043 buildings
-- Used as a fallback and reference dataset where model outputs were uncertain
+- OSM completeness in the drone-mapped market area (7.5158–7.5194°N, 4.5101–4.5136°E), against a visual count of 139 buildings:
+  - 31 Dec 2019: 97 buildings (70%)
+  - 31 Dec 2025: 126 buildings (91%)
+- Changes in OSM counts reflect mapping activity and are not treated as construction
 
 ---
 
 ### 5. Metrics & Accuracy Dashboard
-The dashboard presents model validation statistics, including:
-- Intersection over Union (IoU):
-  - 50% (pre-processing)
-  - 40% (post-processing)
-- Precision: 70%
-- Recall: 68%
+Pixel IoU, precision, recall and F1 on held-out test images (80/20 image split) are written to `metrics.json` by `train_deeplabv3.py`, before and after post-processing and for dense images separately.
 
-These metrics provide transparency on model performance and reliability.
+Metrics will be added here once the model has been retrained on fully outlined images.
 
 ---
 
 ## 🗺 Data Sources
 
-### Satellite & Aerial Data
-- Sentinel-2 multispectral imagery
-- Drone imagery:
+### Aerial Data
+- Drone imagery (DJI Mavic, FC3170 camera, 60.9 m flying height):
   - 145 images
-  - 5 cm spatial resolution
+  - About 2 cm spatial resolution (orthomosaic)
   - Acquired: August 22, 2024
 
 ### Ancillary Data
@@ -97,7 +90,7 @@ These metrics provide transparency on model performance and reliability.
 
 ## 📈 Key Findings Visualized in the Dashboard
 
-- **722% increase in building count** between 2019 and 2025
+- OSM held 70% of the market's buildings in 2019 and 91% in 2025, so crowdsourced records improved but remained incomplete
 - Clear clustering of new developments around campus peripheries
 - Predictive indicators suggest **continued urban expansion**, increasing pressure on infrastructure and land management systems
 

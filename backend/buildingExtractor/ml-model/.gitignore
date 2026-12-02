@@ -75,3 +75,7 @@ data/raw_images/orthomosaic.tif
 # Model checkpoints (keep the main model)
 data/models/*.pth
 !data/models/building_classifier.pth
+!data/models/building_deeplabv3.pth
+
+# Training runs (copy the best checkpoint to data/models/)
+runs/
