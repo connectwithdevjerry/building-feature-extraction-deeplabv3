@@ -2,7 +2,7 @@ from django.shortcuts import render
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 import tempfile
-from .get_buildings_polygon import run_building_extraction
+from .get_buildings_polygon import run_building_extraction, ModelNotAvailable
 from .compare_buildings import get_buildings_comparison
 from .get_buildings_for_year import get_buildings_for_year
 from django.conf import settings
@@ -27,9 +27,15 @@ def process_image(request):
                 dest.write(chunk)
 
         # Run model → output polygons (GeoJSON)
-        geojson_result = run_building_extraction(temp_path)
-
-        os.remove(temp_path)
+        try:
+            geojson_result = run_building_extraction(temp_path)
+        except ModelNotAvailable as err:
+            return JsonResponse({"error": str(err)}, status=503)
+        except ValueError as err:
+            return JsonResponse({"error": str(err)}, status=400)
+        finally:
+            if os.path.exists(temp_path):
+                os.remove(temp_path)
 
         return JsonResponse(geojson_result, safe=False)
 
