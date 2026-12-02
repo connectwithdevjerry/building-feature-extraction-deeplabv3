@@ -159,6 +159,14 @@
             .then((data) => {
               console.log("Buildings from backend:", data);
 
+              if (data.error) {
+                const msg = document.createElement("p");
+                msg.className = "text-sm text-red-600";
+                msg.textContent = data.error;
+                preview.appendChild(msg);
+                return;
+              }
+
               // Clear old layers + list
               buildingList.innerHTML = "";
               map.eachLayer((l) => {
